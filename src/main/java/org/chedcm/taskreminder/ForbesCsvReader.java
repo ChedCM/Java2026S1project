@@ -46,10 +46,6 @@ public class ForbesCsvReader {
         return billionaires;
     }
 
-    public void print() throws IOException {
-        Files.copy(path, System.out);
-    }
-
     private Billionaire toBillionaire(CSVRecord record) throws IOException {
         if (!record.isConsistent()) {
             throw new IOException("Wrong column count in CSV record " + record.getRecordNumber());
@@ -66,7 +62,8 @@ public class ForbesCsvReader {
                     record.get("Industry")
             );
         } catch (NumberFormatException failure) {
-            throw new IOException("Invalid number in CSV record " + record.getRecordNumber(), failure);
+            throw new IOException("Invalid number in CSV record " + record.getRecordNumber(),
+                    failure);
         }
     }
 }

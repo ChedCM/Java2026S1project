@@ -41,16 +41,19 @@ public class BillionaireImporter {
 
     private void insertAll(Connection connection, List<Billionaire> billionaires) throws SQLException {
         try (var country = connection.prepareStatement("""
-                     INSERT INTO countries (name) VALUES (?) ON CONFLICT(name) DO NOTHING
-                     """);
-             var industry = connection.prepareStatement("""
-                     INSERT INTO industries (name) VALUES (?) ON CONFLICT(name) DO NOTHING
-                     """);
-             var person = connection.prepareStatement("""
-                     INSERT INTO billionaires (rank, name, capital_hundredths, age, source, country_id, industry_id)
-                     VALUES (?, ?, ?, ?, ?, (SELECT id FROM countries WHERE name = ?),
-                                            (SELECT id FROM industries WHERE name = ?))
-                     """)) {
+                INSERT INTO countries (name) VALUES (?) ON CONFLICT(name) DO NOTHING
+                """); var industry = connection.prepareStatement("""
+                INSERT INTO industries (name) VALUES (?) ON CONFLICT(name) DO NOTHING
+                """); var person = connection.prepareStatement("""
+                INSERT INTO billionaires (
+                    rank, name, capital_hundredths, age, source, country_id, industry_id
+                )
+                VALUES (
+                    :rank, :name, :capital_hundredths, :age, :source,
+                    (SELECT id FROM countries WHERE name = :country_name),
+                    (SELECT id FROM industries WHERE name = :industry_name)
+                )
+                """)) {
             for (var billionaire : billionaires) {
                 country.setString(1, billionaire.country());
                 country.addBatch();
